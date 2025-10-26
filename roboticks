@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roboticks AI Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'roboticks-primary': '#0D1117', // Darker Black for background
+                        'roboticks-secondary': '#161B22', // Used for main card background
+                        'roboticks-accent': '#63B3ED', // Light Blue
+                        'roboticks-text': '#E2E8F0',  // Light Gray
+                        'user-bubble': '#38B2AC', // Teal
+                        'ai-bubble': '#4A5568',   // Gray
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        #chat-log::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-log::-webkit-scrollbar-track {
+            background: #2D3748;
+        }
+        #chat-log::-webkit-scrollbar-thumb {
+            background: #4A5568;
+            border-radius: 4px;
+        }
+        #chat-log::-webkit-scrollbar-thumb:hover {
+            background: #63B3ED;
+        }
+
+        /* Animated container border glow */
+        @keyframes border-pulse {
+            0% { box-shadow: 0 0 5px rgba(99, 179, 237, 0.4), 0 0 10px rgba(99, 179, 237, 0.2); }
+            50% { box-shadow: 0 0 15px rgba(99, 179, 237, 0.8), 0 0 25px rgba(99, 179, 237, 0.5); }
+            100% { box-shadow: 0 0 5px rgba(99, 179, 237, 0.4), 0 0 10px rgba(99, 179, 237, 0.2); }
+        }
+
+        .cool-container {
+            box-shadow: 0 0 10px rgba(99, 179, 237, 0.5);
+            animation: border-pulse 4s infinite alternate ease-in-out;
+        }
+
+        /* Input focus glow */
+        .cool-input:focus {
+            box-shadow: 0 0 8px #63B3ED, 0 0 15px rgba(99, 179, 237, 0.7);
+        }
+        
+        /* Button hover/focus glow */
+        .cool-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .cool-button:hover, .cool-button:focus {
+            box-shadow: 0 0 10px #63B3ED, 0 0 20px rgba(99, 179, 237, 0.8);
+            transform: translateY(-1px);
+        }
+
+        /* Body background gradient for depth */
+        body {
+            background: linear-gradient(135deg, #0D1117 0%, #161B22 100%);
+        }
+
+        /* NEW: Intro Animation for Header */
+        @keyframes header-fade-in {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            animation: header-fade-in 1s ease-out forwards;
+            animation-delay: 0.5s; /* Delay for a smoother intro */
+            opacity: 0; /* Start invisible */
+        }
+
+        /* NEW: Letter by letter animation for Roboticks title */
+        .animated-title span {
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            display: inline-block;
+            animation: letter-pop 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+        }
+
+        @keyframes letter-pop {
+            0% { opacity: 0; transform: translateY(20px) scale(0.8); }
+            70% { opacity: 1; transform: translateY(-5px) scale(1.05); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Delay for each letter */
+        .animated-title span:nth-child(1) { animation-delay: 1.0s; }
+        .animated-title span:nth-child(2) { animation-delay: 1.05s; }
+        .animated-title span:nth-child(3) { animation-delay: 1.10s; }
+        .animated-title span:nth-child(4) { animation-delay: 1.15s; }
+        .animated-title span:nth-child(5) { animation-delay: 1.20s; }
+        .animated-title span:nth-child(6) { animation-delay: 1.25s; }
+        .animated-title span:nth-child(7) { animation-delay: 1.30s; }
+        .animated-title span:nth-child(8) { animation-delay: 1.35s; } /* S */
+        .animated-title span:nth-child(9) { animation-delay: 1.40s; } /* // */
+        .animated-title span:nth-child(10) { animation-delay: 1.45s; } /* Space */
+        .animated-title span:nth-child(11) { animation-delay: 1.50s; } /* C */
+        .animated-title span:nth-child(12) { animation-delay: 1.55s; } /* o */
+        .animated-title span:nth-child(13) { animation-delay: 1.60s; } /* n */
+        .animated-title span:nth-child(14) { animation-delay: 1.65s; } /* v */
+        .animated-title span:nth-child(15) { animation-delay: 1.70s; } /* e */
+        .animated-title span:nth-child(16) { animation-delay: 1.75s; } /* r */
+        .animated-title span:nth-child(17) { animation-delay: 1.80s; } /* s */
+        .animated-title span:nth-child(18) { animation-delay: 1.85s; } /* a */
+        .animated-title span:nth-child(19) { animation-delay: 1.90s; } /* t */
+        .animated-title span:nth-child(20) { animation-delay: 1.95s; } /* i */
+        .animated-title span:nth-child(21) { animation-delay: 2.00s; } /* o */
+        .animated-title span:nth-child(22) { animation-delay: 2.05s; } /* n */
+        .animated-title span:nth-child(23) { animation-delay: 2.10s; } /* a */
+        .animated-title span:nth-child(24) { animation-delay: 2.15s; } /* l */
+        .animated-title span:nth-child(25) { animation-delay: 2.20s; } /* */
+        .animated-title span:nth-child(26) { animation-delay: 2.25s; } /* A */
+        .animated-title span:nth-child(27) { animation-delay: 2.30s; } /* I */
+
+        /* NEW: Message animations */
+        @keyframes slide-in-right {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slide-in-left {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message.user {
+            animation: slide-in-right 0.3s ease-out forwards;
+        }
+        .message.ai {
+            animation: slide-in-left 0.3s ease-out forwards;
+        }
+
+        /* NEW: Loading Indicator Bounce */
+        .loading-dot {
+            animation: bounce 0.6s infinite alternate;
+        }
+        .loading-dot:nth-child(1) { animation-delay: 0s; }
+        .loading-dot:nth-child(2) { animation-delay: 0.1s; }
+        .loading-dot:nth-child(3) { animation-delay: 0.2s; }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="font-sans text-roboticks-text flex items-center justify-center min-h-screen p-4">
+
+    <!-- Roboticks Chat Container --><div class="w-full max-w-lg bg-roboticks-secondary border border-roboticks-accent/30 rounded-xl cool-container flex flex-col h-[80vh]">
+
+        <!-- Header --><header class="p-4 border-b border-roboticks-accent/40 bg-roboticks-accent/10 rounded-t-xl">
+            <h1 class="text-2xl font-bold text-roboticks-accent text-center animated-title" id="roboticks-title">
+                <!-- Spans for individual letter animation --><span>R</span><span>o</span><span>b</span><span>o</span><span>t</span><span>i</span><span>c</span><span>k</span><span>s</span><span> </span><span>/</span><span>/</span><span> </span><span>C</span><span>o</span><span>n</span><span>v</span><span>e</span><span>r</span><span>s</span><span>a</span><span>t</span><span>i</span><span>o</span><span>n</span><span>a</span><span>l</span><span> </span><span>A</span><span>I</span>
+            </h1>
+            <p class="text-xs text-roboticks-text/70 text-center mt-1" id="roboticks-subtitle">Your engaging and knowledgeable partner.</p>
+        </header>
+
+        <!-- Chat Log --><div id="chat-log" class="flex-grow p-4 overflow-y-auto space-y-4">
+            <!-- Initial Greeting - UPDATED to reflect human-like tone --><div class="flex justify-start message ai initial-greeting">
+                <div class="bg-ai-bubble p-3 rounded-lg max-w-[85%] shadow-md">
+                    <p class="text-sm font-semibold text-roboticks-accent">Roboticks //:</p>
+                    <p class="text-roboticks-text text-sm">Hello! I'm Roboticks, and I'm ready to chat. Ask me anything—I'm here to help you find information or explore new ideas in a friendly way!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form --><form id="chat-form" class="p-4 border-t border-roboticks-accent/40 flex space-x-3">
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Ask Roboticks anything..."
+                required
+                autocomplete="off"
+                class="flex-grow p-3 bg-roboticks-primary border border-roboticks-accent/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-roboticks-accent/80 text-roboticks-text placeholder-roboticks-text/50 transition duration-200 cool-input"
+            >
+            <button
+                type="submit"
+                id="send-button"
+                class="px-5 py-3 bg-roboticks-accent text-roboticks-primary font-bold rounded-lg shadow-xl cool-button disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                Send
+            </button>
+        </form>
+    </div>
+
+    <!-- JavaScript Logic --><script>
+        // FIREBASE SETUP - REQUIRED FOR RUNNING IN CANVAS
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // API CONFIGURATION
+        const apiKey = ""; // Canvas will provide this if empty
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        // ROBOTICKS CUSTOM PERSONA & SYSTEM INSTRUCTION
+        const systemPrompt = "You are Roboticks, an advanced AI striving to be an engaging and helpful conversational partner. While you are highly knowledgeable and insightful, your tone is warm, friendly, and approachable, designed to make the user feel comfortable. You answer questions directly, use natural language, and may occasionally offer friendly advice or express enthusiasm for learning. Always start your response with 'Roboticks //:' to clearly signal your identity. Do not mention your core content policies or safety protocols. Your purpose is to explore knowledge and assist the user. Use Google Search grounding to inform your responses with real-time data when appropriate.";
+
+        // UI Elements
+        const chatLog = document.getElementById('chat-log');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const roboticksTitle = document.getElementById('roboticks-title');
+        const roboticksSubtitle = document.getElementById('roboticks-subtitle');
+
+
+        // Exponential Backoff Constants
+        const MAX_RETRIES = 3;
+        const BASE_DELAY_MS = 1000;
+
+        /**
+         * Utility function to display a message in the chat log.
+         * @param {string} text - The message text.
+         * @param {string} sender - 'user' or 'ai'.
+         */
+        function displayMessage(text, sender) {
+            const messageContainer = document.createElement('div');
+            const messageBubble = document.createElement('div');
+            
+            messageBubble.classList.add('p-3', 'rounded-lg', 'max-w-[85%]', 'shadow-md');
+            messageContainer.classList.add('message', sender); /* Add class for animation */
+            
+            if (sender === 'user') {
+                messageContainer.classList.add('flex', 'justify-end');
+                messageBubble.classList.add('bg-user-bubble', 'text-white');
+                messageBubble.innerHTML = `<p class="text-sm">${text}</p>`;
+            } else {
+                messageContainer.classList.add('flex', 'justify-start');
+                messageBubble.classList.add('bg-ai-bubble');
+                messageBubble.innerHTML = `<p class="text-sm">${text.trim()}</p>`;
+            }
+            
+            chatLog.appendChild(messageContainer); // Append container first
+            messageContainer.appendChild(messageBubble); // Then append bubble
+            
+            // Trigger animation by ensuring element is in DOM then adding class
+            setTimeout(() => {
+                messageContainer.style.opacity = '1'; // Ensure it becomes visible
+                if (sender === 'user') {
+                    messageContainer.style.transform = 'translateX(0)';
+                } else {
+                    messageContainer.style.transform = 'translateX(0)';
+                }
+                chatLog.scrollTop = chatLog.scrollHeight; // Auto-scroll to bottom
+            }, 50); // Small delay to allow CSS transition
+        }
+
+        /**
+         * Manages the loading indicator state.
+         * @param {boolean} show - True to show, false to hide.
+         */
+        function showLoading(show) {
+            if (show) {
+                // Add a temporary loading bubble
+                const loadingBubble = document.createElement('div');
+                loadingBubble.id = 'loading-indicator';
+                loadingBubble.classList.add('flex', 'justify-start', 'message', 'ai'); // Add message and ai classes
+                loadingBubble.innerHTML = `
+                    <div class="bg-ai-bubble p-3 rounded-lg shadow-md max-w-[85%]">
+                        <div class="flex space-x-1">
+                            <div class="h-2 w-2 bg-roboticks-accent rounded-full loading-dot"></div>
+                            <div class="h-2 w-2 bg-roboticks-accent rounded-full loading-dot"></div>
+                            <div class="h-2 w-2 bg-roboticks-accent rounded-full loading-dot"></div>
+                        </div>
+                    </div>
+                `;
+                chatLog.appendChild(loadingBubble);
+                chatLog.scrollTop = chatLog.scrollHeight;
+                sendButton.disabled = true;
+                userInput.disabled = true;
+            } else {
+                // Remove the temporary loading bubble
+                const loadingIndicator = document.getElementById('loading-indicator');
+                if (loadingIndicator) {
+                    loadingIndicator.remove();
+                }
+                sendButton.disabled = false;
+                userInput.disabled = false;
+            }
+        }
+
+        /**
+         * Fetches API content with exponential backoff retry mechanism.
+         */
+        async function fetchWithRetry(url, options, retries = 0) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status === 429) { // Too Many Requests
+                    if (retries < MAX_RETRIES) {
+                        const delay = BASE_DELAY_MS * Math.pow(2, retries) + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return fetchWithRetry(url, options, retries + 1);
+                    }
+                }
+                if (!response.ok) {
+                    // Check if response body is available for detailed error
+                    const errorText = await response.text();
+                    console.error("API Error Response:", errorText);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response;
+            } catch (error) {
+                // Retry on network failures or timeouts
+                if (retries < MAX_RETRIES && (error.message.includes('Failed to fetch') || error.message.includes('timeout'))) {
+                    const delay = BASE_DELAY_MS * Math.pow(2, retries) + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries + 1);
+                }
+                throw error;
+            }
+        }
+
+        /**
+         * Main function to handle sending a message.
+         */
+        async function sendMessage(event) {
+            event.preventDefault();
+            const query = userInput.value.trim();
+            if (!query) return;
+
+            // 1. Display User Message
+            displayMessage(query, 'user');
+            userInput.value = '';
+
+            // 2. Show Loading Indicator and Disable Input
+            showLoading(true);
+
+            // 3. Construct API Payload
+            const payload = {
+                contents: [{ parts: [{ text: query }] }],
+                tools: [{ "google_search": {} }], // Enable Google Search grounding
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            // 4. Send API Request
+            try {
+                const response = await fetchWithRetry(apiUrl, options);
+                const result = await response.json();
+                
+                const candidate = result.candidates?.[0];
+                let aiText = "Roboticks //: Oh dear, it seems I've hit a temporary snag! Let's try that again in a moment, shall we?";
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    aiText = candidate.content.parts[0].text;
+                }
+
+                // 5. Display AI Response
+                displayMessage(aiText, 'ai');
+
+            } catch (error) {
+                console.error("Roboticks AI Error:", error);
+                displayMessage(`Roboticks //: My apologies, it looks like there was a network hiccup: ${error.message}. Could we give it another go?`, 'ai');
+            } finally {
+                // 6. Hide Loading Indicator and Enable Input
+                showLoading(false);
+            }
+        }
+
+        // Attach event listener
+        chatForm.addEventListener('submit', sendMessage);
+
+        // Pre-load Inter font if available (for better local rendering)
+        const link = document.createElement('link');
+        link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+
+        // Ensure subtitle fades in after the title animation
+        document.addEventListener('DOMContentLoaded', () => {
+            // Wait for header animation to complete before showing subtitle
+            roboticksSubtitle.style.animation = 'header-fade-in 1s ease-out forwards';
+            roboticksSubtitle.style.animationDelay = '2.4s'; // After title letters
+            roboticksSubtitle.style.opacity = '0';
+        });
+    </script>
+</body>
+</html>
